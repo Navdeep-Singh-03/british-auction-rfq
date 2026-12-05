@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
 import { createRFQ } from '../services/api';
 
+function toLocalInputValue(date) {
+  const offsetMs = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
 export default function CreateRFQModal({ isOpen, onClose, onCreated }) {
   const now = new Date();
-  const defaultStart = new Date(now.getTime() - 10 * 60000).toISOString().slice(0, 16);
-  const defaultClose = new Date(now.getTime() + 15 * 60000).toISOString().slice(0, 16);
-  const defaultForced = new Date(now.getTime() + 35 * 60000).toISOString().slice(0, 16);
+  const defaultStart = toLocalInputValue(new Date(now.getTime() - 10 * 60000));
+  const defaultClose = toLocalInputValue(new Date(now.getTime() + 15 * 60000));
+  const defaultForced = toLocalInputValue(new Date(now.getTime() + 35 * 60000));
+  const defaultPickup = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
 
   const [referenceId, setReferenceId] = useState('');
   const [name, setName] = useState('');
-  const [pickupDate, setPickupDate] = useState('2026-11-25');
+  const [pickupDate, setPickupDate] = useState(defaultPickup);
   const [bidStartTime, setBidStartTime] = useState(defaultStart);
   const [bidCloseTime, setBidCloseTime] = useState(defaultClose);
   const [forcedBidCloseTime, setForcedBidCloseTime] = useState(defaultForced);
@@ -65,19 +71,13 @@ export default function CreateRFQModal({ isOpen, onClose, onCreated }) {
       <div className="modal-content">
         <div className="modal-header">
           <div>
-            <h2 style={{ fontSize: '18px', fontWeight: '700' }}>Create RFQ (British Auction)</h2>
-            <p style={{ fontSize: '13px', color: '#64748b' }}>
-              Configure quotation timeline and British Auction dynamic extension rules
-            </p>
+            <h2>Create RFQ (British Auction)</h2>
+            <p>Configure quotation timeline and British Auction dynamic extension rules</p>
           </div>
           <button className="close-btn" onClick={onClose}>✕</button>
         </div>
 
-        {error && (
-          <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '10px', borderRadius: '6px', fontSize: '13px', marginBottom: '16px' }}>
-            {error}
-          </div>
-        )}
+        {error && <div className="form-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">
@@ -116,8 +116,8 @@ export default function CreateRFQModal({ isOpen, onClose, onCreated }) {
             />
           </div>
 
-          <div style={{ backgroundColor: '#f8fafc', padding: '14px', borderRadius: '6px', marginBottom: '16px', border: '1px solid #e2e8f0' }}>
-            <h4 style={{ fontSize: '13px', fontWeight: '600', marginBottom: '10px', color: '#334155' }}>Bidding Schedule & Hard Cap</h4>
+          <div className="form-box">
+            <h4 className="form-box-title">Bidding Schedule & Hard Cap</h4>
             <div className="form-row">
               <div className="form-group">
                 <label>Bid Start Time *</label>
@@ -150,15 +150,15 @@ export default function CreateRFQModal({ isOpen, onClose, onCreated }) {
                 />
               </div>
             </div>
-            <p style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
+            <p className="form-hint">
               Rule: Auction extensions will never exceed the Forced Bid Close Time under any circumstances.
             </p>
           </div>
 
-          <div style={{ backgroundColor: '#eff6ff', padding: '14px', borderRadius: '6px', marginBottom: '16px', border: '1px solid #bfdbfe' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <h4 style={{ fontSize: '13px', fontWeight: '700', color: '#1e40af' }}>British Auction Parameters</h4>
-              <label style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', color: '#1e40af', cursor: 'pointer' }}>
+          <div className="form-box-blue">
+            <div className="form-box-blue-head">
+              <h4 className="form-box-blue-title">British Auction Parameters</h4>
+              <label className="checkbox-label">
                 <input
                   type="checkbox"
                   checked={isBritishAuction}
@@ -180,7 +180,7 @@ export default function CreateRFQModal({ isOpen, onClose, onCreated }) {
                   onChange={(e) => setTriggerWindow(e.target.value)}
                   required
                 />
-                <span style={{ fontSize: '11px', color: '#64748b' }}>Monitors bids in the last X minutes before close.</span>
+                <span className="form-hint">Monitors bids in the last X minutes before close.</span>
               </div>
 
               <div className="form-group">
@@ -194,25 +194,25 @@ export default function CreateRFQModal({ isOpen, onClose, onCreated }) {
                   onChange={(e) => setExtensionDuration(e.target.value)}
                   required
                 />
-                <span style={{ fontSize: '11px', color: '#64748b' }}>Time added to close time when condition is met.</span>
+                <span className="form-hint">Time added to close time when condition is met.</span>
               </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: 0 }}>
+            <div className="form-group no-margin">
               <label>Extension Trigger Condition</label>
               <select
                 className="form-control"
                 value={extensionTrigger}
                 onChange={(e) => setExtensionTrigger(e.target.value)}
               >
-                <option value="BID_RECEIVED">a) Any Bid Received in Last X Minutes</option>
-                <option value="ANY_RANK_CHANGE">b) Any Supplier Rank Change in Last X Minutes</option>
-                <option value="L1_RANK_CHANGE">c) Lowest Bidder (L1) Rank Change in Last X Minutes</option>
+                <option value="BID_RECEIVED">1. Any Bid Received in Last X Minutes</option>
+                <option value="ANY_RANK_CHANGE">2. Any Supplier Rank Change in Last X Minutes</option>
+                <option value="L1_RANK_CHANGE">3. Lowest Bidder (L1) Rank Change in Last X Minutes</option>
               </select>
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+          <div className="modal-actions">
             <button type="button" className="btn-secondary" onClick={onClose} disabled={loading}>
               Cancel
             </button>

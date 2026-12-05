@@ -48,7 +48,6 @@ export default function BidSubmissionModal({ rfq, isOpen, onClose, onBidSuccess 
         validity_of_quote: validityOfQuote
       });
 
-      // Clear form
       setSupplierName('');
       setCarrierName('');
       setFreightCharges('');
@@ -69,19 +68,13 @@ export default function BidSubmissionModal({ rfq, isOpen, onClose, onBidSuccess 
       <div className="modal-content">
         <div className="modal-header">
           <div>
-            <h2 style={{ fontSize: '18px', fontWeight: '700' }}>Submit Supplier Quote</h2>
-            <p style={{ fontSize: '13px', color: '#64748b' }}>
-              RFQ: {rfq.reference_id} — {rfq.name}
-            </p>
+            <h2>Submit Supplier Quote</h2>
+            <p>RFQ: {rfq.reference_id} — {rfq.name}</p>
           </div>
           <button className="close-btn" onClick={onClose}>✕</button>
         </div>
 
-        {error && (
-          <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '10px', borderRadius: '6px', fontSize: '13px', marginBottom: '16px' }}>
-            {error}
-          </div>
-        )}
+        {error && <div className="form-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">
@@ -109,10 +102,10 @@ export default function BidSubmissionModal({ rfq, isOpen, onClose, onBidSuccess 
             </div>
           </div>
 
-          <div style={{ backgroundColor: '#f8fafc', padding: '14px', borderRadius: '6px', marginBottom: '16px', border: '1px solid #e2e8f0' }}>
-            <h4 style={{ fontSize: '13px', fontWeight: '600', marginBottom: '10px', color: '#334155' }}>Quote Price Breakdown (₹)</h4>
+          <div className="form-box">
+            <h4 className="form-box-title">Quote Price Breakdown (₹)</h4>
             <div className="form-row">
-              <div className="form-group" style={{ marginBottom: 0 }}>
+              <div className="form-group no-margin">
                 <label>Freight Charges *</label>
                 <input
                   type="number"
@@ -124,7 +117,7 @@ export default function BidSubmissionModal({ rfq, isOpen, onClose, onBidSuccess 
                   required
                 />
               </div>
-              <div className="form-group" style={{ marginBottom: 0 }}>
+              <div className="form-group no-margin">
                 <label>Origin Charges</label>
                 <input
                   type="number"
@@ -135,7 +128,7 @@ export default function BidSubmissionModal({ rfq, isOpen, onClose, onBidSuccess 
                   onChange={(e) => setOriginCharges(e.target.value)}
                 />
               </div>
-              <div className="form-group" style={{ marginBottom: 0 }}>
+              <div className="form-group no-margin">
                 <label>Destination Charges</label>
                 <input
                   type="number"
@@ -148,9 +141,9 @@ export default function BidSubmissionModal({ rfq, isOpen, onClose, onBidSuccess 
               </div>
             </div>
 
-            <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed #cbd5e1', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '14px', fontWeight: '600', color: '#475569' }}>Total Submitted Quote:</span>
-              <span style={{ fontSize: '20px', fontWeight: '700', color: '#2563eb' }}>
+            <div className="quote-total-row">
+              <span className="quote-total-label">Total Submitted Quote:</span>
+              <span className="quote-total-value">
                 ₹{totalPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
@@ -181,7 +174,7 @@ export default function BidSubmissionModal({ rfq, isOpen, onClose, onBidSuccess 
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
+          <div className="modal-actions">
             <button type="button" className="btn-secondary" onClick={onClose} disabled={loading}>
               Cancel
             </button>

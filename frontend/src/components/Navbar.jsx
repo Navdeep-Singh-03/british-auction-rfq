@@ -3,12 +3,8 @@ import React from 'react';
 export default function Navbar({ currentView, setCurrentView, openCreateModal }) {
   return (
     <nav className="navbar">
-      <div className="brand" onClick={() => setCurrentView('list')}>
-        <div className="brand-logo">B</div>
-        <div className="brand-text">
-          <h1>British Auction RFQ</h1>
-          <span>Logistics & Quotations</span>
-        </div>
+      <div className="brand-text">
+        <h1>Freight RFQs</h1>
       </div>
 
       <div className="nav-tabs-center">
@@ -34,14 +30,11 @@ export default function Navbar({ currentView, setCurrentView, openCreateModal })
 
       <div className="nav-action-right">
         {currentView !== 'supplier' ? (
-          <button
-            className="btn-primary"
-            onClick={openCreateModal}
-          >
+          <button className="btn-primary" onClick={openCreateModal}>
             + Create RFQ
           </button>
         ) : (
-          <div style={{ width: '120px' }}></div>
+          <div className="nav-spacer" />
         )}
       </div>
     </nav>

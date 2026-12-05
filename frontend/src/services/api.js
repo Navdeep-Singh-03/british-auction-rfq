@@ -1,4 +1,5 @@
-const API_BASE_URL = 'http://localhost:8000/api';
+const serverUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = `${serverUrl.replace(/\/$/, '')}/api`;
 
 export async function fetchRFQs() {
   const response = await fetch(`${API_BASE_URL}/rfqs`);

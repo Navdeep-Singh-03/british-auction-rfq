@@ -5,24 +5,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/rfq_db")
+configured_url = os.getenv("DATABASE_URL")
+DATABASE_URL = configured_url or "sqlite:///./rfq.db"
 
-# Fallback to local SQLite if postgres connection cannot be established
-try:
-    if DATABASE_URL.startswith("postgresql"):
-        engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-        # test connection
-        with engine.connect() as conn:
-            pass
-    else:
-        engine = create_engine(
-            DATABASE_URL,
-            connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
-        )
-except Exception:
-    print("PostgreSQL connection failed, using SQLite for local development...")
-    DATABASE_URL = "sqlite:///./rfq.db"
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+if DATABASE_URL.startswith("sqlite:"):
     engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

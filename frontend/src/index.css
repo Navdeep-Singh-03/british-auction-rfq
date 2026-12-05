@@ -35,12 +35,14 @@ button {
   transition: all 0.2s ease;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   font-family: inherit;
   outline: none;
 }
 
-/* Common Layout Components */
+/* Layout */
 .app-container {
   min-height: 100vh;
   display: flex;
@@ -53,6 +55,28 @@ input, select, textarea {
   margin: 0 auto;
   padding: 24px 16px;
   flex: 1;
+}
+
+.error-banner {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-retry {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.extension-rule {
+  margin-top: 16px;
+  color: var(--text-muted);
 }
 
 /* Navbar */
@@ -68,35 +92,10 @@ input, select, textarea {
   z-index: 50;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.brand-logo {
-  width: 32px;
-  height: 32px;
-  background: linear-gradient(135deg, #2563eb, #3b82f6);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  border-radius: 6px;
-  font-size: 16px;
-}
-
 .brand-text h1 {
   font-size: 17px;
   font-weight: 700;
   color: #1e293b;
-}
-
-.brand-text span {
-  font-size: 12px;
-  color: var(--text-muted);
 }
 
 .nav-tabs-center {
@@ -112,6 +111,11 @@ input, select, textarea {
   display: flex;
   justify-content: flex-end;
   min-width: 140px;
+  white-space: nowrap;
+}
+
+.nav-spacer {
+  width: 120px;
 }
 
 .nav-btn {
@@ -159,6 +163,18 @@ input, select, textarea {
   background-color: #e2e8f0;
 }
 
+.btn-sm {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+.btn-demo {
+  font-size: 12px;
+  border: 1px solid #fde047;
+  color: #854d0e;
+  background-color: #fefce8;
+}
+
 /* Badges */
 .badge {
   display: inline-block;
@@ -191,10 +207,86 @@ input, select, textarea {
   border: 1px solid #fde68a;
 }
 
+.badge-price-lg {
+  font-size: 13px;
+}
+
+.badge-price-sm {
+  font-size: 11px;
+  padding: 2px 6px;
+}
+
 .badge-rule {
   background-color: #e0e7ff;
   color: #3730a3;
   font-size: 11px;
+}
+
+/* Auction List Page */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-bar .search-input {
+  width: 220px;
+  max-width: 100%;
+}
+
+.filter-bar .filter-select {
+  width: 130px;
+}
+
+.table-container .badge,
+.table-container .btn-sm {
+  white-space: nowrap;
+}
+
+.rfq-ref {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.rfq-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.no-bids-text {
+  color: #94a3b8;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.close-date {
+  font-weight: 500;
+}
+
+.forced-date {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.rule-name {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 /* Cards */
@@ -207,12 +299,45 @@ input, select, textarea {
   margin-bottom: 20px;
 }
 
+.card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.card-header p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.card-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
 /* Tables */
 .table-container {
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: white;
+}
+
+.table-borderless {
+  border: none;
 }
 
 table {
@@ -246,9 +371,153 @@ tr:hover td {
   background-color: #f8fafc;
 }
 
-/* Form Styles */
+.row-l1 {
+  background-color: #f0fdf4;
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 30px;
+  color: var(--text-muted);
+}
+
+.supplier-name {
+  color: var(--text-main);
+}
+
+.price-l1 {
+  color: #16a34a;
+}
+
+.price-normal {
+  color: #1e293b;
+}
+
+.price-breakdown {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Auction Detail */
+.detail-loading {
+  padding: 40px;
+  text-align: center;
+}
+
+.detail-error-wrap {
+  padding: 20px;
+}
+
+.detail-error-msg {
+  color: var(--danger);
+  margin-top: 16px;
+}
+
+.detail-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.summary-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.summary-ref {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.summary-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 8px;
+  color: var(--text-main);
+}
+
+.summary-pickup {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.l1-box {
+  background-color: #f8fafc;
+  padding: 14px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  text-align: right;
+}
+
+.l1-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.l1-amount {
+  font-size: 24px;
+  font-weight: 800;
+  color: #16a34a;
+  margin-top: 2px;
+}
+
+.l1-holder {
+  font-size: 12px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 20px;
+}
+
+.log-card-header {
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.log-card-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.log-card-header p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Forms & Modals */
 .form-group {
   margin-bottom: 16px;
+}
+
+.form-group.no-margin {
+  margin-bottom: 0;
 }
 
 .form-group label {
@@ -265,7 +534,7 @@ tr:hover td {
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   font-size: 14px;
-  color: #0f172a;
+  color: var(--text-main);
   background-color: #fff;
   transition: border-color 0.2s;
 }
@@ -281,7 +550,87 @@ tr:hover td {
   gap: 16px;
 }
 
-/* Modal */
+.form-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.form-error {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.form-box {
+  background-color: #f8fafc;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+
+.form-box-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #334155;
+}
+
+.form-box-blue {
+  background-color: #eff6ff;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  border: 1px solid #bfdbfe;
+}
+
+.form-box-blue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.form-box-blue-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e40af;
+}
+
+.checkbox-label {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1e40af;
+  cursor: pointer;
+}
+
+.quote-total-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quote-total-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.quote-total-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -316,6 +665,23 @@ tr:hover td {
   margin-bottom: 18px;
 }
 
+.modal-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modal-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
 .close-btn {
   background: none;
   font-size: 20px;
@@ -337,6 +703,12 @@ tr:hover td {
   gap: 12px;
 }
 
+.countdown-label {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
 .countdown-digits {
   font-family: monospace;
   font-size: 26px;
@@ -350,6 +722,30 @@ tr:hover td {
   animation: pulse 1s infinite;
 }
 
+.countdown-warning {
+  font-size: 12px;
+  color: #f87171;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.countdown-meta {
+  font-size: 13px;
+  text-align: right;
+}
+
+.countdown-meta-label {
+  color: #94a3b8;
+}
+
+.countdown-meta-row {
+  margin-top: 4px;
+}
+
+.countdown-forced-date {
+  color: #fca5a5;
+}
+
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.6; }
@@ -361,6 +757,11 @@ tr:hover td {
   flex-direction: column;
   gap: 12px;
   position: relative;
+}
+
+.timeline-empty {
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
 .timeline-item {
@@ -387,6 +788,31 @@ tr:hover td {
 .timeline-item.AUCTION_FORCE_CLOSED {
   background-color: #fef2f2;
   border-left-color: #ef4444;
+}
+
+.timeline-body {
+  flex: 1;
+}
+
+.timeline-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline-action {
+  font-size: 13px;
+}
+
+.timeline-reason {
+  color: #334155;
+  margin-top: 2px;
+}
+
+.timeline-shift {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
 }
 
 .time-stamp {

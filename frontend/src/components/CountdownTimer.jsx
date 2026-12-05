@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 export default function CountdownTimer({ closeTime, forcedCloseTime, status, triggerWindowMinutes }) {
   const [timeLeft, setTimeLeft] = useState('');
   const [isUrgent, setIsUrgent] = useState(false);
-  const [isForceClosed, setIsForceClosed] = useState(false);
 
   useEffect(() => {
     function calculateCountdown() {
@@ -13,7 +12,6 @@ export default function CountdownTimer({ closeTime, forcedCloseTime, status, tri
 
       if (now >= forcedTarget || status === 'FORCE_CLOSED') {
         setTimeLeft('FORCE CLOSED');
-        setIsForceClosed(true);
         setIsUrgent(false);
         return;
       }
@@ -32,14 +30,12 @@ export default function CountdownTimer({ closeTime, forcedCloseTime, status, tri
       const formatted = `${hours > 0 ? hours + 'h ' : ''}${minutes}m ${seconds}s`;
       setTimeLeft(formatted);
 
-      // Highlight urgent if within trigger window
       const triggerThreshold = (triggerWindowMinutes || 10) * 60 * 1000;
       setIsUrgent(diff <= triggerThreshold);
     }
 
     calculateCountdown();
     const interval = setInterval(calculateCountdown, 1000);
-
     return () => clearInterval(interval);
   }, [closeTime, forcedCloseTime, status, triggerWindowMinutes]);
 
@@ -49,27 +45,25 @@ export default function CountdownTimer({ closeTime, forcedCloseTime, status, tri
   return (
     <div className="countdown-banner">
       <div>
-        <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '4px' }}>
-          CURRENT BID CLOSING COUNTDOWN
-        </div>
+        <div className="countdown-label">CURRENT BID CLOSING COUNTDOWN</div>
         <div className={`countdown-digits ${isUrgent ? 'urgent' : ''}`}>
           {timeLeft}
         </div>
         {isUrgent && (
-          <div style={{ fontSize: '12px', color: '#f87171', marginTop: '4px', fontWeight: '600' }}>
+          <div className="countdown-warning">
             ⚡ Trigger Window Active! New qualifying bids will automatically extend this auction.
           </div>
         )}
       </div>
 
-      <div style={{ fontSize: '13px', textAlign: 'right' }}>
+      <div className="countdown-meta">
         <div>
-          <span style={{ color: '#94a3b8' }}>Scheduled Close: </span>
+          <span className="countdown-meta-label">Scheduled Close: </span>
           <strong>{formattedClose}</strong>
         </div>
-        <div style={{ marginTop: '4px' }}>
-          <span style={{ color: '#94a3b8' }}>Forced Hard Cap: </span>
-          <strong style={{ color: '#fca5a5' }}>{formattedForced}</strong>
+        <div className="countdown-meta-row">
+          <span className="countdown-meta-label">Forced Hard Cap: </span>
+          <strong className="countdown-forced-date">{formattedForced}</strong>
         </div>
       </div>
     </div>

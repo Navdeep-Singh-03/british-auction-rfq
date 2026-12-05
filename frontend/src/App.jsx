@@ -8,9 +8,8 @@ import { fetchRFQs } from './services/api';
 export default function App() {
   const [rfqs, setRfqs] = useState([]);
   const [selectedRfqId, setSelectedRfqId] = useState(null);
-  const [currentView, setCurrentView] = useState('list'); // 'list', 'buyer', 'supplier'
+  const [currentView, setCurrentView] = useState('list');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   async function loadRFQs() {
@@ -20,25 +19,14 @@ export default function App() {
       setError('');
     } catch (err) {
       setError('Could not connect to FastAPI backend. Please ensure the server is running on port 8000.');
-    } finally {
-      setLoading(false);
     }
   }
 
-  // Load RFQs on initial mount and poll every 5 seconds
   useEffect(() => {
     loadRFQs();
-
-    const interval = setInterval(() => {
-      loadRFQs();
-    }, 5000);
-
+    const interval = setInterval(loadRFQs, 5000);
     return () => clearInterval(interval);
   }, []);
-
-  function handleSelectRFQ(id) {
-    setSelectedRfqId(id);
-  }
 
   function handleBack() {
     setSelectedRfqId(null);
@@ -58,9 +46,9 @@ export default function App() {
 
       <main className="main-content">
         {error && (
-          <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '12px 16px', borderRadius: '6px', marginBottom: '20px', fontSize: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="error-banner">
             <span>{error}</span>
-            <button className="btn-secondary" style={{ padding: '4px 10px', fontSize: '12px' }} onClick={loadRFQs}>
+            <button className="btn-secondary btn-retry" onClick={loadRFQs}>
               Retry
             </button>
           </div>
@@ -75,8 +63,7 @@ export default function App() {
         ) : (
           <AuctionList
             rfqs={rfqs}
-            onSelectRFQ={handleSelectRFQ}
-            openCreateModal={() => setIsCreateModalOpen(true)}
+            onSelectRFQ={(id) => setSelectedRfqId(id)}
             role={currentView}
           />
         )}
@@ -85,9 +72,7 @@ export default function App() {
       <CreateRFQModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onCreated={() => {
-          loadRFQs();
-        }}
+        onCreated={loadRFQs}
       />
     </div>
   );

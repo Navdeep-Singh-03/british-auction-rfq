@@ -16,15 +16,14 @@ from .schemas import (
 )
 from .auction_engine import (
     get_auction_status,
+    get_ranked_best_bids,
     evaluate_and_apply_extension
 )
 
-# Create database tables
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="British Auction RFQ System API")
 
-# Enable CORS for React frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -36,12 +35,11 @@ app.add_middleware(
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "timestamp": datetime.utcnow().isoformat()}
+    return {"status": "ok", "timestamp": datetime.utcnow().isoformat() + "Z"}
 
 
 @app.post("/api/rfqs", response_model=RFQResponse, status_code=status.HTTP_201_CREATED)
 def create_rfq(payload: RFQCreate, db: Session = Depends(get_db)):
-    # Check if reference_id already exists
     existing = db.query(RFQ).filter(RFQ.reference_id == payload.reference_id).first()
     if existing:
         raise HTTPException(
@@ -62,12 +60,12 @@ def create_rfq(payload: RFQCreate, db: Session = Depends(get_db)):
         is_british_auction=payload.is_british_auction,
         status="ACTIVE"
     )
+    rfq.status = get_auction_status(rfq)
 
     db.add(rfq)
     db.commit()
     db.refresh(rfq)
 
-    # Initial activity log
     initial_log = ActivityLog(
         rfq_id=rfq.id,
         action_type="RFQ_CREATED",
@@ -80,6 +78,7 @@ def create_rfq(payload: RFQCreate, db: Session = Depends(get_db)):
     )
     db.add(initial_log)
     db.commit()
+    db.refresh(rfq)
 
     return build_rfq_response(rfq)
 
@@ -95,8 +94,8 @@ def list_rfqs(db: Session = Depends(get_db)):
             rfq.status = current_status
             db.commit()
 
-        bids = rfq.bids
-        lowest_bid = bids[0].total_price if bids else None
+        ranked_bids = get_ranked_best_bids(rfq.bids)
+        lowest_bid = ranked_bids[0].total_price if ranked_bids else None
 
         results.append(
             RFQListItem(
@@ -109,7 +108,7 @@ def list_rfqs(db: Session = Depends(get_db)):
                 forced_bid_close_time=rfq.forced_bid_close_time,
                 current_lowest_bid=lowest_bid,
                 status=current_status,
-                total_bids=len(bids),
+                total_bids=len(rfq.bids),
                 trigger_window_minutes=rfq.trigger_window_minutes,
                 extension_duration_minutes=rfq.extension_duration_minutes,
                 extension_trigger=rfq.extension_trigger
@@ -149,7 +148,6 @@ def submit_bid(rfq_id: int, payload: BidCreate, db: Session = Depends(get_db)):
             detail=f"Cannot submit bid. Auction is currently '{current_status}'."
         )
 
-    # Compute total price
     total_price = round(
         payload.freight_charges + payload.origin_charges + payload.destination_charges,
         2
@@ -170,7 +168,6 @@ def submit_bid(rfq_id: int, payload: BidCreate, db: Session = Depends(get_db)):
 
     previous_bids = list(rfq.bids)
 
-    # Evaluate British Auction extension rules
     extended, ext_reason, old_close, new_close = evaluate_and_apply_extension(
         rfq=rfq,
         new_bid=new_bid,
@@ -181,7 +178,6 @@ def submit_bid(rfq_id: int, payload: BidCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_bid)
 
-    # Log bid submission
     bid_log = ActivityLog(
         rfq_id=rfq.id,
         action_type="BID_SUBMITTED",
@@ -194,7 +190,6 @@ def submit_bid(rfq_id: int, payload: BidCreate, db: Session = Depends(get_db)):
     )
     db.add(bid_log)
 
-    # Log extension if it happened
     if extended:
         ext_log = ActivityLog(
             rfq_id=rfq.id,
@@ -208,11 +203,14 @@ def submit_bid(rfq_id: int, payload: BidCreate, db: Session = Depends(get_db)):
         db.add(ext_log)
 
     db.commit()
-
-    # Re-fetch RFQ to compute assigned rank
     db.refresh(rfq)
-    sorted_bids = sorted(rfq.bids, key=lambda b: b.total_price)
-    rank_idx = [b.id for b in sorted_bids].index(new_bid.id) + 1
+
+    ranked_bids = get_ranked_best_bids(rfq.bids)
+    supplier_key = new_bid.supplier_name.strip().lower()
+    rank_idx = next(
+        (i + 1 for i, b in enumerate(ranked_bids) if b.supplier_name.strip().lower() == supplier_key),
+        len(ranked_bids)
+    )
 
     bid_resp = BidResponse.model_validate(new_bid)
     bid_resp.rank = f"L{rank_idx}"
@@ -225,17 +223,23 @@ def activate_demo_window(rfq_id: int, db: Session = Depends(get_db)):
     if not rfq:
         raise HTTPException(status_code=404, detail="RFQ not found")
 
+    if rfq.reference_id != "RFQ-DEL-BLR-404" or not rfq.is_british_auction:
+        raise HTTPException(status_code=400, detail="This action is only for the Delhi–Bengaluru demo RFQ.")
+
+    if get_auction_status(rfq) != "ACTIVE":
+        raise HTTPException(status_code=400, detail="The demo auction must be open.")
+
     now = datetime.utcnow()
-    # Fast-forward close time to 8 minutes from now so trigger window is immediately active
-    rfq.bid_start_time = now - timedelta(hours=1)
-    rfq.bid_close_time = now + timedelta(minutes=8)
-    rfq.forced_bid_close_time = now + timedelta(minutes=25)
-    rfq.status = "ACTIVE"
+    demo_close = now + timedelta(minutes=rfq.trigger_window_minutes / 2)
+    if demo_close >= rfq.bid_close_time:
+        return build_rfq_response(rfq)
+
+    rfq.bid_close_time = demo_close
 
     log = ActivityLog(
         rfq_id=rfq.id,
         action_type="TIMELINE_FAST_FORWARDED",
-        reason="Demo Mode: Deadline adjusted to 8 minutes from now to test live anti-sniping extension.",
+        reason="Moved the demo deadline into the extension window.",
         created_at=now
     )
     db.add(log)
@@ -245,17 +249,16 @@ def activate_demo_window(rfq_id: int, db: Session = Depends(get_db)):
 
 
 def build_rfq_response(rfq: RFQ) -> RFQResponse:
-    # Sort bids by total_price ascending
-    sorted_bids = sorted(rfq.bids, key=lambda b: b.total_price)
-    
+    ranked_bids = get_ranked_best_bids(rfq.bids)
+
     bid_responses = []
-    for idx, b in enumerate(sorted_bids):
+    for idx, b in enumerate(ranked_bids):
         resp = BidResponse.model_validate(b)
         resp.rank = f"L{idx + 1}"
         bid_responses.append(resp)
 
-    lowest_price = sorted_bids[0].total_price if sorted_bids else None
-    l1_supplier = sorted_bids[0].supplier_name if sorted_bids else None
+    lowest_price = ranked_bids[0].total_price if ranked_bids else None
+    l1_supplier = ranked_bids[0].supplier_name if ranked_bids else None
 
     sorted_logs = sorted(rfq.activity_logs, key=lambda l: (l.created_at, l.id), reverse=True)
     log_responses = [ActivityLogResponse.model_validate(log) for log in sorted_logs]

@@ -1,10 +1,16 @@
+import argparse
 from datetime import datetime, timedelta
 from app.database import SessionLocal, engine, Base
 from app.models import RFQ, Bid, ActivityLog
 
-def seed():
+def seed(*, if_empty=False):
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
+
+    if if_empty and db.query(RFQ.id).first() is not None:
+        db.close()
+        print("Database already has RFQs. Skipping seed.")
+        return
 
     # Clear old data
     db.query(ActivityLog).delete()
@@ -14,28 +20,29 @@ def seed():
 
     now = datetime.utcnow()
 
-    # RFQ 1: Trigger rule = BID_RECEIVED (Active, closes in 20 minutes)
+    # RFQ 1: Closed 2 days ago (BID_RECEIVED)
+    t_rfq1_created = now - timedelta(days=2, hours=2)
+    t_rfq1_bid1 = now - timedelta(days=2, minutes=45)
+    t_rfq1_bid2 = now - timedelta(days=2, minutes=20)
+    t_rfq1_close = now - timedelta(days=2)
+    t_rfq1_forced = t_rfq1_close + timedelta(minutes=25)
+
     rfq1 = RFQ(
         reference_id="RFQ-MUM-DEL-101",
         name="Air Cargo Express: Mumbai to Delhi (500kg)",
-        pickup_date="2026-11-20",
-        bid_start_time=now - timedelta(hours=2),
-        bid_close_time=now + timedelta(minutes=20),
-        forced_bid_close_time=now + timedelta(minutes=45),
+        pickup_date="2026-12-10",
+        bid_start_time=t_rfq1_created,
+        bid_close_time=t_rfq1_close,
+        forced_bid_close_time=t_rfq1_forced,
         trigger_window_minutes=10,
         extension_duration_minutes=5,
         extension_trigger="BID_RECEIVED",
         is_british_auction=True,
-        status="ACTIVE"
+        status="FORCE_CLOSED"
     )
     db.add(rfq1)
     db.commit()
     db.refresh(rfq1)
-
-    # Initial bids for RFQ 1
-    t_rfq1_created = now - timedelta(hours=2)
-    t_rfq1_bid1 = now - timedelta(minutes=45)
-    t_rfq1_bid2 = now - timedelta(minutes=20)
 
     bids_rfq1 = [
         Bid(
@@ -90,23 +97,24 @@ def seed():
     ))
     db.commit()
 
-    # RFQ 2: Trigger rule = L1_RANK_CHANGE (Active, close time in 8 minutes -> INSIDE trigger window of 10 min!)
-    # Perfect for quick live testing in UI!
-    t_rfq2_created = now - timedelta(hours=1)
-    t_rfq2_bid1 = now - timedelta(minutes=25)
+    # RFQ 2: Closed 5 days ago (L1_RANK_CHANGE)
+    t_rfq2_created = now - timedelta(days=5, hours=1)
+    t_rfq2_bid1 = now - timedelta(days=5, minutes=25)
+    t_rfq2_close = now - timedelta(days=5)
+    t_rfq2_forced = t_rfq2_close + timedelta(minutes=22)
 
     rfq2 = RFQ(
         reference_id="RFQ-BLR-HYD-202",
         name="FTL Road Freight: Bengaluru to Hyderabad (16-Ton)",
-        pickup_date="2026-11-22",
+        pickup_date="2026-12-06",
         bid_start_time=t_rfq2_created,
-        bid_close_time=now + timedelta(minutes=8),
-        forced_bid_close_time=now + timedelta(minutes=30),
+        bid_close_time=t_rfq2_close,
+        forced_bid_close_time=t_rfq2_forced,
         trigger_window_minutes=10,
         extension_duration_minutes=5,
         extension_trigger="L1_RANK_CHANGE",
         is_british_auction=True,
-        status="ACTIVE"
+        status="FORCE_CLOSED"
     )
     db.add(rfq2)
     db.commit()
@@ -141,10 +149,10 @@ def seed():
     ))
     db.commit()
 
-    # RFQ 3: Already reached Forced Close Time (to test FORCE_CLOSED)
-    t_rfq3_created = now - timedelta(hours=5)
-    t_rfq3_bid = now - timedelta(hours=3)
-    t_rfq3_closed = now - timedelta(minutes=10)
+    # RFQ 3: Force closed 9 days ago
+    t_rfq3_created = now - timedelta(days=9, hours=5)
+    t_rfq3_bid = now - timedelta(days=9, hours=3)
+    t_rfq3_closed = now - timedelta(days=9)
 
     rfq3 = RFQ(
         reference_id="RFQ-CHN-KOL-303",
@@ -197,8 +205,7 @@ def seed():
     ))
     db.commit()
 
-    # RFQ 4: Long-Running Active Auction with Multiple Rank Changes & Extension Logs
-    # Stays ACTIVE for 7 days so it is guaranteed active on your deployed URL!
+    # RFQ 4: Delhi–Bengaluru demo for lowest-bidder extensions.
     t_rfq4_created = now - timedelta(hours=4)
     t_rfq4_bid1 = now - timedelta(hours=3, minutes=15)
     t_rfq4_bid2 = now - timedelta(hours=2, minutes=20)
@@ -207,7 +214,7 @@ def seed():
 
     rfq4 = RFQ(
         reference_id="RFQ-DEL-BLR-404",
-        name="Cold Chain Pharma Express: Delhi to Bengaluru (Dedicated Reefer)",
+        name="Delhi to Bengaluru refrigerated freight",
         pickup_date="2027-11-28",
         bid_start_time=t_rfq4_created,
         bid_close_time=now + timedelta(days=365),
@@ -278,7 +285,7 @@ def seed():
     db.add(ActivityLog(
         rfq_id=rfq4.id,
         action_type="RFQ_CREATED",
-        reason="Auction created with L1_RANK_CHANGE rule (X=15m, Y=5m). Closes in 7 days.",
+        reason="The deadline extends by 5 minutes if the lowest bidder changes in the last 15 minutes.",
         created_at=t_rfq4_created
     ))
     db.add(ActivityLog(
@@ -328,4 +335,7 @@ def seed():
     print("Seed data created successfully!")
 
 if __name__ == "__main__":
-    seed()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--if-empty", action="store_true", help="Skip seeding if RFQs already exist.")
+    args = parser.parse_args()
+    seed(if_empty=args.if_empty)
