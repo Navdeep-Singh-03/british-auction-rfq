@@ -101,7 +101,7 @@ One RFQ has many bids, one RFQ has many activity logs. Both use cascade delete.
 
 Full schema details and ER diagram are in `SCHEMA_DESIGN.md`.
 
-## What I'd Improve With More Time
+## Potential Improvements
 
 - Add WebSocket support instead of polling for real-time updates
 - Add proper user authentication (JWT) so buyers and suppliers have actual accounts
