@@ -2,7 +2,14 @@
 
 A small FastAPI and React app for collecting freight quotes. A buyer creates a request for quotation (RFQ), suppliers submit prices, and the auction can extend when a qualifying quote comes in near closing time.
 
-## Try the Delhi–Bengaluru demo
+## Live demo
+
+- [Freight RFQs](https://british-auction-rfq-gamma.vercel.app/)
+- [API docs](https://british-auction-rfq-p1ju.onrender.com/docs)
+
+The app runs on Vercel, with FastAPI on Render and PostgreSQL on Neon. The backend can take about a minute to wake up after inactivity.
+
+## Try the Delhi–Bengaluru demo locally
 
 From the project root, start the backend with a separate SQLite demo database. The seed script replaces the contents of that database each time you run it.
 
