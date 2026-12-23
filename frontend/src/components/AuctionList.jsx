@@ -39,7 +39,7 @@ export default function AuctionList({ rfqs, onSelectRFQ, role }) {
       <div className="page-header">
         <div>
           <h2 className="page-title">{title}</h2>
-          <p className="demo-wake-note">Demo note: the free backend can take up to one minute to start on the first visit. If RFQs do not appear after a minute, refresh the page and try again.</p>
+          <p className="demo-wake-note"><strong>Demo note:</strong> the free backend can take up to one minute to start on the first visit. If RFQs do not appear after a minute, refresh the page and try again.</p>
         </div>
 
         <div className="filter-bar">
