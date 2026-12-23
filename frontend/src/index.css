@@ -237,6 +237,13 @@ textarea {
   font-weight: 700;
 }
 
+.demo-wake-note {
+  margin: 6px 0 0;
+  max-width: 560px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
